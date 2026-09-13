@@ -65,7 +65,7 @@ for ik = 1:nK
     [rightVectors,eigenvalueMatrix,leftVectors] = eig(H);
     raw = diag(eigenvalueMatrix);
     [rightVectors,leftVectors,conditionNumber] = ...
-        tl_normalize_eigenvectors(rightVectors,leftVectors);
+        tl_internal('normalize_eigenvectors',rightVectors,leftVectors);
     foldedRaw = fold_frequency(raw,Omega);
 
     rightNorm = sum(abs(rightVectors).^2,1).';
@@ -83,7 +83,7 @@ for ik = 1:nK
         [~,order] = sortrows([real(candidateFolded),imag(candidateFolded)],[1 2]);
     else
         overlap = abs(previousLeft'*candidateRight);
-        order = tl_match_modes(overlap);
+        order = tl_internal('match_modes',overlap);
     end
     chosen = chosen(order);
     candidateRight = rightVectors(:,chosen);

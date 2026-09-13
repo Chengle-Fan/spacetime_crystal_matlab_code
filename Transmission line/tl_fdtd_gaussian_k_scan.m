@@ -50,35 +50,35 @@ end
 
 kScan = validate_k_scan(scanCfg.kScan,model.cell.a);
 nK = numel(kScan);
-dt = tl_option('positive',scanCfg,'dt',[]);
-nSteps = tl_option('integer',scanCfg,'nSteps',[],1);
-recordEvery = tl_option('integer',scanCfg,'recordEvery',1,1);
+dt = tl_internal('option','positive',scanCfg,'dt',[]);
+nSteps = tl_internal('option','integer',scanCfg,'nSteps',[],1);
+recordEvery = tl_internal('option','integer',scanCfg,'recordEvery',1,1);
 if mod(nSteps,recordEvery) ~= 0
     error('scanCfg.recordEvery must divide scanCfg.nSteps.');
 end
-fwhmCells = tl_option('positive',scanCfg,'pulseIntensityFwhmCells',[]);
-voltageAmplitude = tl_option('positive',scanCfg,'voltageAmplitude',[]);
+fwhmCells = tl_internal('option','positive',scanCfg,'pulseIntensityFwhmCells',[]);
+voltageAmplitude = tl_internal('option','positive',scanCfg,'voltageAmplitude',[]);
 nNode = model.finite.cellCount;
-centerNode = tl_option('integer',scanCfg,'centerNode',[],1);
+centerNode = tl_internal('option','integer',scanCfg,'centerNode',[],1);
 if centerNode > nNode
     error('scanCfg.centerNode exceeds the finite node count.');
 end
 probeNodeIndices = validate_indices( ...
     scanCfg.probeNodeIndices,nNode,'scanCfg.probeNodeIndices');
-precision = tl_option('text',scanCfg,'precision','single',{'single','double'});
-boundaryType = tl_option('text',scanCfg,'boundaryType','open', ...
+precision = tl_internal('option','text',scanCfg,'precision','single',{'single','double'});
+boundaryType = tl_internal('option','text',scanCfg,'boundaryType','open', ...
     {'open','matched','short'});
-modulationEnabled = tl_option('logical',scanCfg,'modulationEnabled',true);
-modulationStart = tl_option('nonnegative',scanCfg,'modulationStart',0);
-modulationEnd = tl_option('positive-or-inf',scanCfg,'modulationEnd',Inf);
-initialTailTolerance = tl_option('fraction', ...
+modulationEnabled = tl_internal('option','logical',scanCfg,'modulationEnabled',true);
+modulationStart = tl_internal('option','nonnegative',scanCfg,'modulationStart',0);
+modulationEnd = tl_internal('option','positive-or-inf',scanCfg,'modulationEnd',Inf);
+initialTailTolerance = tl_internal('option','fraction', ...
     scanCfg,'initialTailTolerance',1e-4);
-requireNoBoundaryArrival = tl_option('logical', ...
+requireNoBoundaryArrival = tl_internal('option','logical', ...
     scanCfg,'requireNoBoundaryArrival',true);
-progressEvery = tl_option('integer', ...
+progressEvery = tl_internal('option','integer', ...
     scanCfg,'progressEvery',max(1,ceil(nK/10)),1);
-returnProbeSignals = tl_option('logical',scanCfg,'returnProbeSignals',true);
-zeroKPropagationDirection = tl_option('real', ...
+returnProbeSignals = tl_internal('option','logical',scanCfg,'returnProbeSignals',true);
+zeroKPropagationDirection = tl_internal('option','real', ...
     scanCfg,'zeroKPropagationDirection',1);
 if ~ismember(zeroKPropagationDirection,[-1 1])
     error('scanCfg.zeroKPropagationDirection must equal -1 or +1.');
@@ -86,13 +86,13 @@ end
 
 if isfield(scanCfg,'targetInitialFrequencyHz') && ...
         ~isempty(scanCfg.targetInitialFrequencyHz)
-    targetOmega = 2*pi*tl_option('nonnegative', ...
+    targetOmega = 2*pi*tl_internal('option','nonnegative', ...
         scanCfg,'targetInitialFrequencyHz',[]);
 else
     targetOmega = model.modulation.OmegaRadPerSec/2;
 end
 if isfield(scanCfg,'representativeK') && ~isempty(scanCfg.representativeK)
-    representativeK = tl_option('real',scanCfg,'representativeK',[]);
+    representativeK = tl_internal('option','real',scanCfg,'representativeK',[]);
 else
     representativeK = kScan(ceil(nK/2));
 end

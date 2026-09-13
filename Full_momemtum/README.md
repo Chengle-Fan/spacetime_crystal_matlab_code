@@ -3,7 +3,8 @@
 当前复现层与共享传输线模板同步为 **V3.1 / 3.1.0**。
 
 本目录使用 `../Transmission line` 中的 `tl_build_model`、`tl_pwe_*`、
-`tl_tmm_bands` 和 `tl_fdtd1d`，尝试复现 arXiv:2604.17408v1 中可由一维
+`tl_tmm_bands`、`tl_fdtd1d`、`tl_fdtd_gaussian_k_scan` 和
+`tl_fdtd_fft_bands`，尝试复现 arXiv:2604.17408v1 中可由一维
 传输线模型计算的面板：图 2(d–j) 和图 3(d–i)。图 2/3(a–c) 是样品照片与
 PCB 三维示意图，不是数值求解器输出，因此不在复现范围内。
 
@@ -32,6 +33,24 @@ results = reproduce_figures_2_3(struct( ...
     'runFields',false,'runPhaseMap',false,'runFftBands',false, ...
     'saveOutputs',false));
 ```
+
+## 参数设置与共享模板
+
+日常调整集中在 `run_reproduction.m` 顶部：计算开关、PWE/TMM 网格、FDTD 时间采样、FFT 波包宽度、链长、探针位置和输出设置都可直接修改。`[]` 使用 `quick` 对应的预设；显式数值优先于预设，例如：
+
+```matlab
+results = reproduce_figures_2_3(struct( ...
+    'quick',true,'kCount',81,'pweOrder',5,'pweSamples',256, ...
+    'tmmSlices',256,'stepsPerPeriod',128, ...
+    'fftKCount',31,'fftAnalysisPeriodCount',8, ...
+    'saveOutputs',false));
+```
+
+论文物理参数仍统一保存在 `reproduce_figures_2_3.m` 前部的 `paper_snapshot`，默认值保持原论文设置。共享模板的通用入口 `run_tl.m` 有自己的参数区；本复现层使用这里的论文参数直接调用公共求解函数。
+
+模板精简后仍须保留 `Transmission line/private/tl_internal.m`。复现入口会检查七个公共求解器的解析路径和此内部工具文件，并将路径记录在 `results.templateFiles`。器件清单筛选文件和独立传输线验证文件已移除，复现流程不依赖它们。
+
+本次同步后已在 MATLAB R2026a Update 3 运行完整默认 `run_reproduction`：`quick=false`，场图、相图、FFT 和输出均开启，成功生成 `outputs/` 中的 6 张 PNG 与 `reproduction_results.mat`。另检查了手动覆盖网格、时间步数和探针设置，以及调用结束后的 MATLAB 路径恢复。
 
 ## 从论文录入的参数
 

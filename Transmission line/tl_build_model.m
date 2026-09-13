@@ -30,8 +30,8 @@ function model = tl_build_model(physicalCfg)
 if nargin ~= 1 || ~isstruct(physicalCfg) || ~isscalar(physicalCfg)
     error('Use tl_build_model with one scalar physicalCfg struct.');
 end
-topology = tl_option('text',physicalCfg,'topology','',{'sspp','crow'});
-allowAssumptions = tl_option('logical',physicalCfg,'allowAssumptions',false);
+topology = tl_internal('option','text',physicalCfg,'topology','',{'sspp','crow'});
+allowAssumptions = tl_internal('option','logical',physicalCfg,'allowAssumptions',false);
 
 seed = paper_seed(topology);
 assumedFields = {'a','Ls','mutualS','Rs','Gp','Cpar','Zsource','Zload'};
@@ -51,28 +51,28 @@ if ~allowAssumptions && ~isempty(missingAssumptions)
         'simulation seed.'],strjoin(missingAssumptions,', '));
 end
 
-a = tl_option('positive',physicalCfg,'a',seed.a);
-Ls = tl_option('positive',physicalCfg,'Ls',seed.Ls);
-mutualS = tl_option('real',physicalCfg,'mutualS',seed.mutualS);
-Rs = tl_option('nonnegative',physicalCfg,'Rs',seed.Rs);
-C0 = tl_option('positive',physicalCfg,'C0',seed.C0);
-deltaC = tl_option('nonnegative',physicalCfg,'deltaC',seed.deltaC);
-Gp = tl_option('nonnegative',physicalCfg,'Gp',seed.Gp);
-Cpar = tl_option('nonnegative',physicalCfg,'Cpar',0);
+a = tl_internal('option','positive',physicalCfg,'a',seed.a);
+Ls = tl_internal('option','positive',physicalCfg,'Ls',seed.Ls);
+mutualS = tl_internal('option','real',physicalCfg,'mutualS',seed.mutualS);
+Rs = tl_internal('option','nonnegative',physicalCfg,'Rs',seed.Rs);
+C0 = tl_internal('option','positive',physicalCfg,'C0',seed.C0);
+deltaC = tl_internal('option','nonnegative',physicalCfg,'deltaC',seed.deltaC);
+Gp = tl_internal('option','nonnegative',physicalCfg,'Gp',seed.Gp);
+Cpar = tl_internal('option','nonnegative',physicalCfg,'Cpar',0);
 totalC0 = C0+Cpar;
-fmHz = tl_option('positive',physicalCfg,'fmHz',seed.fmHz);
-phase = tl_option('real',physicalCfg,'modulationPhase',0);
-modulationType = tl_option('text',physicalCfg,'modulationType','sinusoidal', ...
+fmHz = tl_internal('option','positive',physicalCfg,'fmHz',seed.fmHz);
+phase = tl_internal('option','real',physicalCfg,'modulationPhase',0);
+modulationType = tl_internal('option','text',physicalCfg,'modulationType','sinusoidal', ...
     {'sinusoidal','square'});
-dutyCycle = tl_option('fraction',physicalCfg,'dutyCycle',0.5);
-Zsource = tl_option('positive',physicalCfg,'Zsource',50);
-Zload = tl_option('positive',physicalCfg,'Zload',50);
-cellCount = tl_option('integer',physicalCfg,'cellCount',64,3);
+dutyCycle = tl_internal('option','fraction',physicalCfg,'dutyCycle',0.5);
+Zsource = tl_internal('option','positive',physicalCfg,'Zsource',50);
+Zload = tl_internal('option','positive',physicalCfg,'Zload',50);
+cellCount = tl_internal('option','integer',physicalCfg,'cellCount',64,3);
 
 if strcmp(topology,'crow')
-    L0 = tl_option('positive',physicalCfg,'L0',seed.L0);
-    R0 = tl_option('nonnegative',physicalCfg,'R0',seed.R0);
-    Cblock = tl_option('positive-or-inf',physicalCfg,'Cblock',seed.Cblock);
+    L0 = tl_internal('option','positive',physicalCfg,'L0',seed.L0);
+    R0 = tl_internal('option','nonnegative',physicalCfg,'R0',seed.R0);
+    Cblock = tl_internal('option','positive-or-inf',physicalCfg,'Cblock',seed.Cblock);
 else
     L0 = NaN;
     R0 = NaN;
@@ -171,11 +171,11 @@ model.derived.longWaveVelocity = a/sqrt((Ls+2*mutualS)*totalC0);
 model.derived.effectiveBoundaryInductance = Ls-2*mutualS;
 % Retain the idealized paper anchors above for compatibility. These two
 % frequencies describe the actual configured lossless circuit, including
-% the DC-block capacitor, and are used by fitting and component screening.
+% the DC-block capacitor, and are available for fitting and manual parameter tuning.
 if strcmp(topology,'crow')
-    staticOmega = tl_static_omega([0 pi],Ls,mutualS,totalC0,L0,Cblock);
+    staticOmega = tl_internal('static_omega',[0 pi],Ls,mutualS,totalC0,L0,Cblock);
 else
-    staticOmega = tl_static_omega([0 pi],Ls,mutualS,totalC0,Inf,Inf);
+    staticOmega = tl_internal('static_omega',[0 pi],Ls,mutualS,totalC0,Inf,Inf);
 end
 model.derived.staticCenterFrequencyHz = staticOmega(1)/(2*pi);
 model.derived.staticBoundaryFrequencyHz = staticOmega(2)/(2*pi);

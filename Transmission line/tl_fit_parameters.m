@@ -50,8 +50,8 @@ if strcmp(baseModel.kind,'sspp') && ...
 end
 data = prepare_data(fitData,fitCfg,baseModel);
 theta0 = encode_parameters(baseModel,parameterNames);
-maxIterations = tl_option('integer',fitCfg,'maxIterations',400,1);
-maxEvaluations = tl_option('integer',fitCfg,'maxEvaluations',2000,1);
+maxIterations = tl_internal('option','integer',fitCfg,'maxIterations',400,1);
+maxEvaluations = tl_internal('option','integer',fitCfg,'maxEvaluations',2000,1);
 displayMode = read_text(fitCfg,'display','off',{'off','iter','final','notify'});
 options = optimset('Display',displayMode,'MaxIter',maxIterations, ...
     'MaxFunEvals',maxEvaluations,'TolX',1e-9,'TolFun',1e-9);
@@ -122,7 +122,7 @@ if isfield(input,'staticDispersion') && ~isempty(input.staticDispersion)
     block.value = read_vector_field(block,'frequencyHz');
     assert_same_size(block.k,block.value,'static dispersion');
     block.band = read_band(block,numel(block.k));
-    defaultSigma = tl_option('positive',cfg,'frequencyUncertaintyHz', ...
+    defaultSigma = tl_internal('option','positive',cfg,'frequencyUncertaintyHz', ...
         max(median(abs(block.value))*0.01,1));
     block.sigma = read_uncertainty(block,'uncertaintyHz', ...
         numel(block.k),defaultSigma);
@@ -137,7 +137,7 @@ if isfield(input,'imagOmega') && ~isempty(input.imagOmega)
     block.value = read_vector_field(block,'imagOmegaRadPerSec');
     assert_same_size(block.k,block.value,'imaginary frequency');
     block.band = read_band(block,numel(block.k));
-    defaultSigma = tl_option('positive',cfg,'imagOmegaUncertaintyRadPerSec', ...
+    defaultSigma = tl_internal('option','positive',cfg,'imagOmegaUncertaintyRadPerSec', ...
         max(median(abs(block.value))*0.05,1));
     block.sigma = read_uncertainty(block,'uncertaintyRadPerSec', ...
         numel(block.k),defaultSigma);
@@ -149,7 +149,7 @@ end
 if isfield(input,'impedance') && ~isempty(input.impedance)
     block = input.impedance;
     block.value = read_vector_field(block,'valueOhm');
-    defaultSigma = tl_option('positive',cfg,'impedanceUncertaintyOhm', ...
+    defaultSigma = tl_internal('option','positive',cfg,'impedanceUncertaintyOhm', ...
         max(median(abs(block.value))*0.02,1e-3));
     block.sigma = read_uncertainty(block,'uncertaintyOhm', ...
         numel(block.value),defaultSigma);

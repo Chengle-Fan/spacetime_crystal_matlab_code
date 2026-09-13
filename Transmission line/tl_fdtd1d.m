@@ -46,15 +46,15 @@ if ~isempty(missing)
     error('model is missing field(s): %s.',strjoin(missing,', '));
 end
 
-dt = tl_option('positive',fdtdCfg,'dt',[]);
-nSteps = tl_option('integer',fdtdCfg,'nSteps',[],1);
-recordEvery = tl_option('integer',fdtdCfg,'recordEvery',1,1);
-boundaryType = tl_option('text',fdtdCfg,'boundaryType','open', ...
+dt = tl_internal('option','positive',fdtdCfg,'dt',[]);
+nSteps = tl_internal('option','integer',fdtdCfg,'nSteps',[],1);
+recordEvery = tl_internal('option','integer',fdtdCfg,'recordEvery',1,1);
+boundaryType = tl_internal('option','text',fdtdCfg,'boundaryType','open', ...
     {'open','matched','periodic','short'});
-precision = tl_option('text',fdtdCfg,'precision','double',{'double','single'});
-modulationEnabled = tl_option('logical',fdtdCfg,'modulationEnabled',true);
-modulationStart = tl_option('nonnegative',fdtdCfg,'modulationStart',0);
-modulationEnd = tl_option('positive-or-inf',fdtdCfg,'modulationEnd',Inf);
+precision = tl_internal('option','text',fdtdCfg,'precision','double',{'double','single'});
+modulationEnabled = tl_internal('option','logical',fdtdCfg,'modulationEnabled',true);
+modulationStart = tl_internal('option','nonnegative',fdtdCfg,'modulationStart',0);
+modulationEnd = tl_internal('option','positive-or-inf',fdtdCfg,'modulationEnd',Inf);
 if modulationEnd <= modulationStart
     error('fdtdCfg.modulationEnd must be greater than modulationStart.');
 end
@@ -432,8 +432,8 @@ end
 if ~isstruct(input) || ~isscalar(input)
     error('fdtdCfg.source must be a scalar struct.');
 end
-source.type = tl_option('text',input,'type','none',{'none','current','thevenin'});
-source.node = tl_option('integer',input,'node',1,1);
+source.type = tl_internal('option','text',input,'type','none',{'none','current','thevenin'});
+source.node = tl_internal('option','integer',input,'node',1,1);
 if source.node > nNode
     error('fdtdCfg.source.node exceeds the finite node count.');
 end
@@ -451,7 +451,7 @@ else
     end
     source.waveformFcn = input.waveformFcn;
     if strcmp(source.type,'thevenin')
-        source.impedance = tl_option('positive',input,'impedance',model.ports.Zsource);
+        source.impedance = tl_internal('option','positive',input,'impedance',model.ports.Zsource);
     else
         source.impedance = Inf;
     end

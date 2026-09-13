@@ -14,8 +14,8 @@ missing = requiredModel(~isfield(model,requiredModel));
 if ~isempty(missing)
     error('model is missing field(s): %s.',strjoin(missing,', '));
 end
-Mtime = tl_option('integer',pweCfg,'Mtime',[],0);
-Nt = tl_option('integer',pweCfg,'Nt',[],1);
+Mtime = tl_internal('option','integer',pweCfg,'Mtime',[],0);
+Nt = tl_internal('option','integer',pweCfg,'Nt',[],1);
 if Nt < 4*Mtime+1
     error('pweCfg.Nt must satisfy Nt >= 4*Mtime+1 = %d.',4*Mtime+1);
 end

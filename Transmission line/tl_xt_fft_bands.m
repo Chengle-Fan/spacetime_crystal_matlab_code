@@ -19,17 +19,17 @@ if nargin ~= 3 || ~isstruct(fftCfg) || ~isscalar(fftCfg)
     error(['Use tl_xt_fft_bands(observation,referenceObservation,' ...
         'fftCfg).']);
 end
-a = tl_option('positive',fftCfg,'cellPeriod',[]);
-T = tl_option('positive',fftCfg,'temporalPeriod',[]);
-zeroPaddingTime = tl_option('integer',fftCfg,'zeroPaddingTime',2,1);
-zeroPaddingSpace = tl_option('integer',fftCfg,'zeroPaddingSpace',2,1);
-dynamicRangeDb = tl_option('positive',fftCfg,'dynamicRangeDb',60);
-referenceThresholdDb = tl_option('positive',fftCfg,'referenceThresholdDb',40);
-ridgeThresholdDb = tl_option('positive',fftCfg,'ridgeThresholdDb',30);
-ridgeCount = tl_option('integer',fftCfg,'ridgeCount',2,1);
-ridgeJumpBins = tl_option('integer',fftCfg,'ridgeJumpBins',6,1);
-ridgeExclusionBins = tl_option('integer',fftCfg,'ridgeExclusionBins',3,0);
-removeTemporalMean = tl_option('logical',fftCfg,'removeTemporalMean',false);
+a = tl_internal('option','positive',fftCfg,'cellPeriod',[]);
+T = tl_internal('option','positive',fftCfg,'temporalPeriod',[]);
+zeroPaddingTime = tl_internal('option','integer',fftCfg,'zeroPaddingTime',2,1);
+zeroPaddingSpace = tl_internal('option','integer',fftCfg,'zeroPaddingSpace',2,1);
+dynamicRangeDb = tl_internal('option','positive',fftCfg,'dynamicRangeDb',60);
+referenceThresholdDb = tl_internal('option','positive',fftCfg,'referenceThresholdDb',40);
+ridgeThresholdDb = tl_internal('option','positive',fftCfg,'ridgeThresholdDb',30);
+ridgeCount = tl_internal('option','integer',fftCfg,'ridgeCount',2,1);
+ridgeJumpBins = tl_internal('option','integer',fftCfg,'ridgeJumpBins',6,1);
+ridgeExclusionBins = tl_internal('option','integer',fftCfg,'ridgeExclusionBins',3,0);
+removeTemporalMean = tl_internal('option','logical',fftCfg,'removeTemporalMean',false);
 
 obs = validate_observation(observation,a,'observation');
 ref = validate_observation(referenceObservation,a,'referenceObservation');
@@ -47,7 +47,7 @@ if periodCount < 1 || abs(periodCountFloat-periodCount) > ...
 end
 if isfield(fftCfg,'maximumPhysicalOmega') && ...
         ~isempty(fftCfg.maximumPhysicalOmega)
-    maximumPhysicalOmega = tl_option('positive', ...
+    maximumPhysicalOmega = tl_internal('option','positive', ...
         fftCfg,'maximumPhysicalOmega',[]);
     if maximumPhysicalOmega >= pi/dt
         error(['fftCfg.maximumPhysicalOmega must be below the recorded ' ...
@@ -81,9 +81,9 @@ if foldBinCount < 1 || abs(foldBinCount- ...
         zeroPaddingTime*periodCount) > 0
     error('The time grid is not commensurate with the Floquet folding grid.');
 end
-[foldedChannelPower,foldedOrders] = tl_fold_power( ...
+[foldedChannelPower,foldedOrders] = tl_internal('fold_power', ...
     foldingChannelPower,timeOrders,foldBinCount);
-referenceFoldedChannelPower = tl_fold_power( ...
+referenceFoldedChannelPower = tl_internal('fold_power', ...
     foldingReferenceChannelPower,timeOrders,foldBinCount);
 foldedOmega = foldedOrders*Omega/foldBinCount;
 

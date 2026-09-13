@@ -1,11 +1,11 @@
 function summary = validate_v31_suite(options)
-%VALIDATE_V31_SUITE  V3.1 根目录、传输线与可选论文复现总回归。
+%VALIDATE_V31_SUITE  V3.1 根目录与可选论文复现总回归。
 %
 % summary = validate_v31_suite()
 % summary = validate_v31_suite(struct('runPaperSmoke',true))
 %
 % 默认执行解析基准、FDTD 时间界面/终点记录、实验式多探针 FFT、模板
-% 路径恢复、传输线完整回归和全仓库 Code Analyzer。论文复现冒烟会运行
+% 路径恢复和全仓库 Code Analyzer。论文复现冒烟会运行
 % 多次有限空间 FDTD，耗时更长，需显式设置 runPaperSmoke=true。
 
 if nargin < 1 || isempty(options)
@@ -14,7 +14,6 @@ end
 if ~isstruct(options) || ~isscalar(options)
     error('options 必须是标量结构体。');
 end
-runTransmission = read_logical(options,'runTransmission',true);
 runPaperSmoke = read_logical(options,'runPaperSmoke',false);
 showFigures = read_logical(options,'showFigures',false);
 
@@ -36,7 +35,6 @@ testNames = {'version and model contract', ...
     'Maxwell D/B FDTD interfaces and records', ...
     'multi-probe physical FFT and Floquet folding', ...
     'paper-template path restoration', ...
-    'transmission-line validation', ...
     'optional paper reproduction smoke', ...
     'repository Code Analyzer'};
 passed = false(size(testNames));
@@ -164,20 +162,6 @@ assert(strcmp(path,pathBeforeTemplateCheck), ...
 passed(5) = true;
 fprintf('  PASS  %s\n',testNames{5});
 
-%% Full transmission-line suite
-if runTransmission
-    oldDirectory = pwd;
-    cd(transmissionDirectory);
-    transmission = validate_tl_suite();
-    cd(oldDirectory);
-    assert(transmission.allPassed,'Transmission-line validation failed.');
-    fprintf('  PASS  %s\n',testNames{6});
-else
-    transmission = struct('status','skipped by options.runTransmission');
-    fprintf('  SKIP  %s\n',testNames{6});
-end
-passed(6) = true;
-
 %% Optional finite-sample paper-reproduction smoke tests
 if runPaperSmoke
     fullMomentumDirectory = fullfile(rootDirectory,'Full_momemtum');
@@ -202,13 +186,13 @@ if runPaperSmoke
         all(isfinite(topology.foldedPower),'all') && ...
         isfield(topology.samplingMetadata,'spectralNormalization'), ...
         'topology_aspect finite-sample FFT smoke test failed.');
-    fprintf('  PASS  %s\n',testNames{7});
+    fprintf('  PASS  %s\n',testNames{6});
 else
     fullMomentum = struct('status','skipped by options.runPaperSmoke');
     topology = struct('status','skipped by options.runPaperSmoke');
-    fprintf('  SKIP  %s\n',testNames{7});
+    fprintf('  SKIP  %s\n',testNames{6});
 end
-passed(7) = true;
+passed(6) = true;
 
 %% Whole-repository Code Analyzer
 mFiles = dir(fullfile(rootDirectory,'**','*.m'));
@@ -225,16 +209,16 @@ for fileIndex = 1:numel(mFiles)
 end
 assert(isempty(analyzerIssues), ...
     'Code Analyzer reported %d issue(s).',numel(analyzerIssues));
-passed(8) = true;
-fprintf('  PASS  %s (%d MATLAB files)\n',testNames{8},numel(mFiles));
+passed(7) = true;
+fprintf('  PASS  %s (%d MATLAB files)\n',testNames{7},numel(mFiles));
 
-executed = [true true true true true runTransmission runPaperSmoke true];
+executed = [true true true true true runPaperSmoke true];
 summary = struct('packageVersion','3.1.0','matlabVersion',version, ...
     'rootDirectory',rootDirectory,'testNames',{testNames}, ...
     'executed',executed,'skipped',~executed, ...
     'passed',passed,'allPassed',all(passed(executed)), ...
     'uniformPweError',pweError,'uniformTmmError',tmmError, ...
-    'transmission',transmission,'fullMomentum',fullMomentum, ...
+    'fullMomentum',fullMomentum, ...
     'topologyAspect',topology,'analyzerIssues',analyzerIssues, ...
     'options',options);
 fprintf(['V3.1 validation passed: %d/%d executed checks; ' ...

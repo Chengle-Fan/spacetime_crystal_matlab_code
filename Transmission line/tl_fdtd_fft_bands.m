@@ -31,7 +31,7 @@ nK = numel(kScan);
 probeSignals = validate_signals(probeSignals,numel(time),nK);
 nProbe = size(probeSignals,2);
 
-T = tl_option('positive',fftCfg,'temporalPeriod',[]);
+T = tl_internal('option','positive',fftCfg,'temporalPeriod',[]);
 Omega = 2*pi/T;
 samplesPerPeriodFloat = T/dtRecord;
 samplesPerPeriod = round(samplesPerPeriodFloat);
@@ -49,12 +49,12 @@ if nTime ~= analysisPeriodCount*samplesPerPeriod
 end
 signals = double(probeSignals(analysisRows,:,:));
 
-zeroPaddingFactor = tl_option('integer',fftCfg,'zeroPaddingFactor',4,1);
-dynamicRangeDb = tl_option('positive',fftCfg,'dynamicRangeDb',60);
-activeThreshold = tl_option('fraction-or-zero', ...
+zeroPaddingFactor = tl_internal('option','integer',fftCfg,'zeroPaddingFactor',4,1);
+dynamicRangeDb = tl_internal('option','positive',fftCfg,'dynamicRangeDb',60);
+activeThreshold = tl_internal('option','fraction-or-zero', ...
     fftCfg,'activeColumnRelativeThreshold',1e-12);
-returnProbePower = tl_option('logical',fftCfg,'returnProbePower',false);
-returnProbeSignals = tl_option('logical',fftCfg,'returnProbeSignals',false);
+returnProbePower = tl_internal('option','logical',fftCfg,'returnProbePower',false);
+returnProbeSignals = tl_internal('option','logical',fftCfg,'returnProbeSignals',false);
 
 sampleIndex = (0:nTime-1).';
 window = 0.5-0.5*cos(2*pi*sampleIndex/nTime);
@@ -77,7 +77,7 @@ nFold = zeroPaddingFactor*analysisPeriodCount;
 if mod(nFft,nFold) ~= 0 || nFft/nFold ~= samplesPerPeriod
     error('The FFT and Floquet folding grids are not commensurate.');
 end
-[foldedPower,foldedOrders] = tl_fold_power( ...
+[foldedPower,foldedOrders] = tl_internal('fold_power', ...
     rawPowerUnshifted,0:nFft-1,nFold);
 foldedOmega = foldedOrders*Omega/nFold;
 
@@ -145,7 +145,7 @@ result.interpretation = ['Finite-chain, finite-source, finite-window real-' ...
     'frequency response. Linewidth is not Im(omega).'];
 if returnProbePower
     result.rawProbePower = rawProbePowerUnshifted(rawIndices,:,:);
-    result.foldedProbePower = tl_fold_power( ...
+    result.foldedProbePower = tl_internal('fold_power', ...
         rawProbePowerUnshifted,0:nFft-1,nFold);
 end
 if returnProbeSignals

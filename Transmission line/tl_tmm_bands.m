@@ -21,10 +21,10 @@ Omega = model.modulation.OmegaRadPerSec;
 
 temporalSlices = 512;
 if ~strcmp(model.modulation.type,'square')
-    temporalSlices = tl_option('integer',tmmCfg,'temporalSlices',512,4);
+    temporalSlices = tl_internal('option','integer',tmmCfg,'temporalSlices',512,4);
 end
 [segmentMidpoints,segmentDurations,integrationName] = ...
-    tl_time_layers(model,temporalSlices);
+    tl_internal('time_layers',model,temporalSlices);
 
 Uall = complex(zeros(nState,nState,nK));
 lambda = complex(zeros(nState,nK));
@@ -54,7 +54,7 @@ for ik = 1:nK
             kScan(ik));
     end
     [rightVectors,leftVectors,condition] = ...
-        tl_normalize_eigenvectors(rightVectors,leftVectors);
+        tl_internal('normalize_eigenvectors',rightVectors,leftVectors);
     raw = 1i*log(values)/T;
     folded = fold_frequency(raw,Omega);
 
@@ -62,7 +62,7 @@ for ik = 1:nK
         [~,order] = sortrows([real(folded),imag(folded)],[1 2]);
     else
         overlap = abs(previousLeft'*rightVectors);
-        order = tl_match_modes(overlap);
+        order = tl_internal('match_modes',overlap);
         matched = overlap(sub2ind([nState nState],(1:nState).',order(:)));
         selectionConfidence(:,ik) = matched;
     end

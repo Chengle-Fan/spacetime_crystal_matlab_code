@@ -20,11 +20,11 @@ if any(abs(kScan) > pi/model.cell.a*(1+100*eps))
     error('Bulk FFT kScan must lie in the spatial first Brillouin zone.');
 end
 
-stepsPerPeriod = tl_option('integer',blochCfg,'stepsPerPeriod',256,4);
-temporalCellCount = tl_option('integer',blochCfg,'temporalCellCount',64,4);
-zeroPaddingFactor = tl_option('integer',blochCfg,'zeroPaddingFactor',4,1);
-dynamicRangeDb = tl_option('positive',blochCfg,'dynamicRangeDb',60);
-returnTemporalSamples = tl_option('logical', ...
+stepsPerPeriod = tl_internal('option','integer',blochCfg,'stepsPerPeriod',256,4);
+temporalCellCount = tl_internal('option','integer',blochCfg,'temporalCellCount',64,4);
+zeroPaddingFactor = tl_internal('option','integer',blochCfg,'zeroPaddingFactor',4,1);
+dynamicRangeDb = tl_internal('option','positive',blochCfg,'dynamicRangeDb',60);
+returnTemporalSamples = tl_internal('option','logical', ...
     blochCfg,'returnTemporalSamples',false);
 T = model.modulation.period;
 Omega = model.modulation.OmegaRadPerSec;
@@ -32,7 +32,7 @@ nState = model.bulk.stateDimension;
 nK = numel(kScan);
 
 [segmentMidpoints,segmentDurations,integrationName] = ...
-    tl_time_layers(model,stepsPerPeriod);
+    tl_internal('time_layers',model,stepsPerPeriod);
 
 sampleCount = temporalCellCount;
 observableSamples = complex(zeros(sampleCount,nState,nState,nK));

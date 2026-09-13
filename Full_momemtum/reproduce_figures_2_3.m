@@ -6,6 +6,8 @@ function results = reproduce_figures_2_3(options)
 % The function deliberately reuses the numerical kernels in the sibling
 % "Transmission line" directory.  It adds only paper parameters, scans,
 % finite-chain excitation assumptions, validation, and plotting.
+% Grid settings may be overridden in options; paper_snapshot below holds
+% the paper values. Shared internals include private/tl_internal.m.
 
 if nargin < 1 || isempty(options)
     options = struct();
@@ -110,6 +112,38 @@ clear pathCleanup;
 end
 
 % -------------------------------------------------------------------------
+function paper = paper_snapshot()
+% 论文物理参数设置区：单位为 SI；各面板从这里读取原论文参数。
+paper.source = 'arXiv:2604.17408v1, pp. 5-8 and Figs. 2-3';
+paper.fig2 = struct();
+paper.fig2.a = 4e-3;
+paper.fig2.reportedStripSpacing = 4e-3;
+paper.fig2.C0 = 19.8e-12;
+paper.fig2.deltaC = 2.38e-12;
+paper.fig2.fmHz = [575 675 725]*1e6;
+paper.fig2.fr0Hz = 371e6;
+paper.fig2.Vdc = 14;
+paper.fig2.Cvar = 12e-12;
+paper.fig2.Ls = 4/((2*pi*paper.fig2.fr0Hz)^2*paper.fig2.C0);
+paper.fig2.mutualInductance = 0;
+
+paper.fig3 = struct();
+paper.fig3.a = 12e-3;
+paper.fig3.reportedStripSpacing = 12e-3;
+paper.fig3.C0 = 27.8e-12;
+paper.fig3.deltaC = 5e-12;
+paper.fig3.phaseRelativeDeltaC = 0.18;
+paper.fig3.fmHz = 700e6;
+paper.fig3.fcolHz = 315e6;
+paper.fig3.L0 = 9.2e-9;
+paper.fig3.Ls = 165e-9;
+paper.fig3.Cblock = 200e-12;
+paper.fig3.Vdc = 10.8;
+paper.fig3.Cvar = 17e-12;
+paper.fig3.Q0 = 20.7;
+end
+
+% -------------------------------------------------------------------------
 function options = parse_options(input)
 here = fileparts(mfilename('fullpath'));
 options = struct();
@@ -146,6 +180,16 @@ else
     fftKCountDefault = 61;
     fftAnalysisPeriodsDefault = 12;
     fftCellCountDefault = 160;
+end
+% quick only chooses defaults; explicit grid settings take precedence.
+solverFields = {'kCount','pweOrder','pweSamples','tmmSlices', ...
+    'phaseCount','phaseKCount','stepsPerPeriod','recordEvery'};
+for index = 1:numel(solverFields)
+    name = solverFields{index};
+    options.(name) = read_positive_integer(input,name,options.(name));
+end
+if options.kCount < 2 || options.phaseCount < 2 || options.phaseKCount < 2
+    error('kCount, phaseCount and phaseKCount must each be at least two.');
 end
 options.fftKCount = read_positive_integer( ...
     input,'fftKCount',fftKCountDefault);
@@ -187,6 +231,11 @@ for index = 1:numel(names)
     end
     files.(names{index}) = resolved;
 end
+helper = fullfile(templateDirectory,'private','tl_internal.m');
+if ~isfile(helper)
+    error('The shared transmission-line helper is missing: %s',helper);
+end
+files.tl_internal = helper;
 end
 
 % -------------------------------------------------------------------------
@@ -893,36 +942,6 @@ box(targetAxes,'on');
 end
 
 % -------------------------------------------------------------------------
-function paper = paper_snapshot()
-paper.source = 'arXiv:2604.17408v1, pp. 5-8 and Figs. 2-3';
-paper.fig2 = struct();
-paper.fig2.a = 4e-3;
-paper.fig2.reportedStripSpacing = 4e-3;
-paper.fig2.C0 = 19.8e-12;
-paper.fig2.deltaC = 2.38e-12;
-paper.fig2.fmHz = [575 675 725]*1e6;
-paper.fig2.fr0Hz = 371e6;
-paper.fig2.Vdc = 14;
-paper.fig2.Cvar = 12e-12;
-paper.fig2.Ls = 4/((2*pi*paper.fig2.fr0Hz)^2*paper.fig2.C0);
-paper.fig2.mutualInductance = 0;
-
-paper.fig3 = struct();
-paper.fig3.a = 12e-3;
-paper.fig3.reportedStripSpacing = 12e-3;
-paper.fig3.C0 = 27.8e-12;
-paper.fig3.deltaC = 5e-12;
-paper.fig3.phaseRelativeDeltaC = 0.18;
-paper.fig3.fmHz = 700e6;
-paper.fig3.fcolHz = 315e6;
-paper.fig3.L0 = 9.2e-9;
-paper.fig3.Ls = 165e-9;
-paper.fig3.Cblock = 200e-12;
-paper.fig3.Vdc = 10.8;
-paper.fig3.Cvar = 17e-12;
-paper.fig3.Q0 = 20.7;
-end
-
 % -------------------------------------------------------------------------
 function assumptions = assumption_snapshot(options)
 assumptions = struct();
