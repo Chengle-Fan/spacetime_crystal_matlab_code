@@ -4,9 +4,9 @@
 
 本目录把根目录的麦克斯韦求解流程重构为离散传输线/LC 网络流程：PWE 与时间 Floquet TMM 求复准频率，有限链 FDTD 求电压/电流场，逐 `k_c` 有限宽度高斯波包与固定电压探针重建实准频率响应。内部单位统一为 SI，相位约定为
 
-\[
+$$
 \exp(ikx-i\omega t),\qquad \lambda=\exp(-i\omega T),
-\]
+$$
 
 所以 `Im(omega)>0` 表示增长。
 
@@ -339,34 +339,34 @@ validate_v31_suite(struct('runTransmission',true,'runPaperSmoke',true))
 
 连续传输线写成
 
-\[
+$$
 -\frac{\partial V}{\partial x}
 =R'I+\frac{\partial \Phi}{\partial t},
 \qquad
 -\frac{\partial I}{\partial x}
 =G'V+\frac{\partial Q}{\partial t},
-\]
+$$
 
-\[
+$$
 \Phi=L'I,\qquad Q=C'V .
-\]
+$$
 
 当 C 随时间变化时，
 
-\[
+$$
 \frac{\partial Q}{\partial t}
 =C'\frac{\partial V}{\partial t}
 +\frac{\partial C'}{\partial t}V .
-\]
+$$
 
 因此不得把并联电流错误地写成只有 C′∂V/∂t；采用 Q 状态可自动保留泵浦项。若 L 随时间变化，同理必须保留 ∂(L′I)/∂t。
 
 连续参数与每个数值/物理单元长度 Δx 的集中参数关系为
 
-\[
+$$
 L_s=L'\Delta x,\quad R_s=R'\Delta x,\quad
 C_p=C'\Delta x,\quad G_p=G'\Delta x .
-\]
+$$
 
 代码必须明确 Δx 是“数值剖分长度”还是“真实单胞长度 a”。真实 LC 链的正弦型晶格色散是物理效应，不能在网格收敛中被错误消除。
 
@@ -374,19 +374,19 @@ C_p=C'\Delta x,\quad G_p=G'\Delta x .
 
 对节点 n 和连接 n、n+1 的支路，基础更新方程为
 
-\[
+$$
 \dot q_n=i_{n-1/2}-i_{n+1/2}-G_pv_n-i_{0,n}+i_{\mathrm{src},n},
-\]
+$$
 
-\[
+$$
 \dot\phi_{n+1/2}
 =v_n-v_{n+1}-R_si_{n+1/2},
-\]
+$$
 
-\[
+$$
 v_n=\frac{q_n}{C_{\mathrm{eff},n}(t)},\qquad
 \boldsymbol\phi=\mathbf L_{\mathrm{series}}\boldsymbol i .
-\]
+$$
 
 第一版可用有效串联电感；第二版必须允许最近邻互感 S，使 Lseries 成为对称正定矩阵。有限链中预先分解该矩阵，避免每个时间步重复求逆。
 
@@ -410,30 +410,30 @@ CROW 单元：
 
 完整 CROW 辅助状态可写为
 
-\[
+$$
 \dot\phi_{0,n}=v_n-R_0i_{0,n}-v_{b,n},\qquad
 \dot q_{b,n}=i_{0,n},
-\]
+$$
 
-\[
+$$
 i_{0,n}=\frac{\phi_{0,n}}{L_0},\qquad
 v_{b,n}=\frac{q_{b,n}}{C_{\mathrm{block}}}.
-\]
+$$
 
 这样无需借用论文中未给出的有限隔直电容修正式。
 
 论文只给出了 k=0 和 k=π/a 的频率锚点，没有给出下列完整色散。作为本方案的 provisional model，在无损、理想隔直、最近邻 LC 链以及互感符号按下式定义时，暂定静态解析基准为
 
-\[
+$$
 \omega_{\mathrm{SSPP}}^2(k)=
 \frac{4\sin^2(ka/2)}
 {C_0\,[L_s+2S\cos(ka)]},
-\]
+$$
 
-\[
+$$
 \omega_{\mathrm{CROW}}^2(k)=
 \frac{1}{L_0C_0}+\omega_{\mathrm{SSPP}}^2(k).
-\]
+$$
 
 在 k=π/a 处得到论文给出的 Ls−2S 组合。必须检查 Ls>2|S|，确保电感矩阵正定。有限 Cblock、更多互感、端口和寄生由完整状态模型求解，不强行套用上述简式。
 
@@ -441,13 +441,13 @@ v_{b,n}=\frac{q_{b,n}}{C_{\mathrm{block}}}.
 
 初始线性模型采用外部规定的正周期电容：
 
-\[
+$$
 C_{\mathrm{eff}}(t)=C_0+\Delta C\cos(2\pi f_mt+\varphi).
-\]
+$$
 
 进入器件标定阶段后改为
 
-\[
+$$
 C_{\mathrm{eff}}(t)
 =C_{\mathrm{par}}
 +C_{\mathrm{var}}\!\left[
@@ -455,7 +455,7 @@ V_{\mathrm{DC}}+
 V_m|H_{\mathrm{BF}}(f_m)|
 \cos(2\pi f_mt+\varphi+\angle H_{\mathrm{BF}})
 \right],
-\]
+$$
 
 并由实测 C–V 表、封装寄生和调制链频响生成一个周期的数值波形及其谐波。PWE/TMM/FDTD 使用同一波形回调。
 
@@ -484,11 +484,11 @@ V_m|H_{\mathrm{BF}}(f_m)|
 
 由 SSPP 的 C0 和 fr0 可得到
 
-\[
+$$
 L_s-2S=
 \frac{4}{(2\pi f_{r0})^2C_0}
 \approx37.18\ {\rm nH}.
-\]
+$$
 
 这只确定一个组合参数，不能分别确定 Ls 与 S。CROW 的 L0=9.2 nH、C0=27.8 pF 给出 fcol≈314.7 MHz，可作为单位和公式的首个回归。
 
@@ -604,25 +604,25 @@ Transmission line/
 
 将每个 Bloch 波数下的保守状态写成
 
-\[
+$$
 \dot{\boldsymbol s}=\mathbf A(k,t)\boldsymbol s .
-\]
+$$
 
 采用
 
-\[
+$$
 \mathbf A(k,t)=\sum_p\mathbf A_p(k)e^{-ip\Omega t},\qquad
 \boldsymbol s(t)=e^{-i\omega t}\sum_m\boldsymbol s_m e^{-im\Omega t},
-\]
+$$
 
 建立
 
-\[
+$$
 \sum_n\left[
 i\mathbf A_{m-n}(k)-m\Omega\delta_{mn}\mathbf I
 \right]\boldsymbol s_n
 =\omega\boldsymbol s_m
-\]
+$$
 
 的 block-Toeplitz Floquet 本征问题。实施要点：
 
@@ -738,12 +738,12 @@ tl_select_components.m 输出 target、nearest available、tolerance、ESR/Q、S
 - 频率误差统一用 |Δω|/ωscale，避免 k=0/零模的相对误差零分母；TMM 常参数误差不高于 10⁻¹⁰，PWE 常系数误差不高于 10⁻⁸；
 - 时间界面分别计算
 
-\[
+$$
 e_Q=\frac{\|Q^+-Q^-\|_2}
 {\max(\|Q^-\|_2,Q_{\mathrm{floor}})},\qquad
 e_\Phi=\frac{\|\Phi^+-\Phi^-\|_2}
 {\max(\|\Phi^-\|_2,\Phi_{\mathrm{floor}})},
-\]
+$$
 
   其中 floor 由预注册全局尺度给出；两者均不高于 10⁻¹⁰；
 - 被动、无泵浦、R/G≥0 时要求 max Im(ω)/ωscale≤10⁻¹⁰；
@@ -752,16 +752,16 @@ e_\Phi=\frac{\|\Phi^+-\Phi^-\|_2}
 
 ##### 9.3 FDTD、端口与能量
 
-- dt、dt/2、dt/4 使用同一物理网络、源、ROI 和共同记录时刻。复探针及场图在共同 ROI 上用 \(\|u-u_{\rm ref}\|_2/\max(\|u_{\rm ref}\|_2,u_{\rm floor})\) 比较，误差≤1%，且第二次加密误差至少下降；活跃频点的绝对相位误差≤0.01 rad，不使用“相位相对误差”；
-- 封闭 periodic/open/short、无源、无调制、无损基准要求 \(|\mathcal E(t)-\mathcal E(0)|/\max(\mathcal E(0),\mathcal E_{\rm floor})\le0.1\%\)；
+- dt、dt/2、dt/4 使用同一物理网络、源、ROI 和共同记录时刻。复探针及场图在共同 ROI 上用 $\|u-u_{\rm ref}\|_2/\max(\|u_{\rm ref}\|_2,u_{\rm floor})$ 比较，误差≤1%，且第二次加密误差至少下降；活跃频点的绝对相位误差≤0.01 rad，不使用“相位相对误差”；
+- 封闭 periodic/open/short、无源、无调制、无损基准要求 $|\mathcal E(t)-\mathcal E(0)|/\max(\mathcal E(0),\mathcal E_{\rm floor})\le0.1\%$；
 - 一般算例统一核对
 
-\[
+$$
 \Delta\mathcal E=W_{\mathrm{source}}+W_{\mathrm{pump}}
 -D_{R/G}-W_{\mathrm{ports}},
-\]
+$$
 
-  残差除以各能量项绝对值之和与 \(\mathcal E_{\rm floor}\) 的较大者后不高于 1%。matched 端口的流出能量必须计入；Wpump 由保守状态和参数变化/界面功计算，用于捕获遗漏的 \(\dot C V\) 项；
+  残差除以各能量项绝对值之和与 $\mathcal E_{\rm floor}$ 的较大者后不高于 1%。matched 端口的流出能量必须计入；Wpump 由保守状态和参数变化/界面功计算，用于捕获遗漏的 $\dot C V$ 项；
 - 合成均匀线在预注册通带、入射参考高于噪声阈值时，以端口方向波分解定义 Γ=reflected/incident，并要求 20log10|Γ|<−40 dB；实际周期线只报告频率依赖反射，不把全带 −40 dB 当作要求；
 - 改变链长、记录 ROI、源位置和端口距离后，体模观测量在预注册的窗口不确定度内稳定。
 
@@ -771,11 +771,11 @@ e_\Phi=\frac{\|\Phi^+-\Phi^-\|_2}
 - source-support mask 必须由同源同端口的独立无调制/无周期负载参考产生；参考低于预注册阈值的 bin 不归一化、不提 ridge；
 - 设记录窗长度 Tobs、空间 ROI 长度 LROI，使用实际窗口返回的 ENBWt 与 ENBWx：
 
-\[
+$$
 \Delta\omega_{\mathrm{eff}}
 =\mathrm{ENBW}_t\frac{2\pi}{T_{\mathrm{obs}}}
 +|v_g|\,\mathrm{ENBW}_x\frac{2\pi}{L_{\mathrm{ROI}}}.
-\]
+$$
 
   其中 vg 使用预注册的保守群速度上界。Bloch 逐 k 模式不含第二项。Bloch ridge 循环误差不超过时间有效分辨率；有限链 ridge 不超过 Δωeff，最大不超过 2Δωeff；
 - 至少比较两种链长、两种记录时间、两种 ROI 和两个源位置；两次配置在公共支持区的 ridge 差不得超过两者 Δωeff 之和，并据此区分端口/Fabry–Pérot 峰与体带；
